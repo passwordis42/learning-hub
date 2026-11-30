@@ -2,8 +2,8 @@ import { phases, weeks } from './data/curriculum.js';
 import { weekLabel } from './graph.js';
 import { labLabels, mountLab } from './labs.js?v=guided-3';
 import { canFinish, cleanStudy, hasPractice, lessonSteps } from './study-progress.js?v=guided-3';
-import { mountReasoning } from './reasoning.js';
-import { mountExperiment } from './experiment-notebook.js';
+import { mountReasoning } from './reasoning.js?v=static-only-1';
+import { mountExperiment } from './experiment-notebook.js?v=static-only-1';
 import { archiveReadings, readExperiments } from './experiments.js';
 
 export function studyLink(week, id, full = false) {

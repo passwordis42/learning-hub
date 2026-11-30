@@ -223,7 +223,6 @@
     e.stopPropagation();
   });
   function openDrawer() {
-    if (body.classList.contains('assist-open')) { requestCloseAssist(); return; }
     renderCatalog($('#catSearch').value);
     body.classList.add('drawer-open');
     $('#btnList').setAttribute('aria-expanded', 'true');
@@ -231,51 +230,7 @@
   }
   function closeDrawer() { body.classList.remove('drawer-open'); $('#btnList').setAttribute('aria-expanded', 'false'); }
   $('#btnList').addEventListener('click', function () { body.classList.contains('drawer-open') ? closeDrawer() : openDrawer(); });
-  $('#scrim').addEventListener('click', function () {
-    if (body.classList.contains('assist-open')) requestCloseAssist();
-    else closeDrawer();
-  });
-
-  /* ---------- 助手设置：沿用页面内存里的四厂商配置，不另存密钥 ---------- */
-  var assistOpener = null;
-  var assistPin = null;
-  function pinAssistScroll() {
-    if (!body.classList.contains('assist-open')) return;
-    var top = body._assistScroll || 0;
-    if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top: top, behavior: 'instant' });
-  }
-  function openAssist() {
-    /* 访客不能打开网络配置页。预设在页面加载时写入内存，不从这里进入。 */
-  }
-  function closeAssist() {
-    if (!body.classList.contains('assist-open')) return;
-    if (assistPin) removeEventListener('scroll', assistPin);
-    assistPin = null;
-    body.classList.remove('assist-open');
-    $('#btnAssist').setAttribute('aria-expanded', 'false');
-    var courseBtn = document.getElementById('open-settings');
-    if (courseBtn) courseBtn.setAttribute('aria-expanded', 'false');
-    body.dataset.view = body.classList.contains('in-course') ? 'reader' : 'hub';
-    var scroll = body._assistScroll || 0;
-    var opener = assistOpener;
-    if (window.LH_RESTORE) window.LH_RESTORE(scroll);
-    var focusNode = opener && document.body.contains(opener) ? opener : (body.classList.contains('in-course') ? courseBtn : $('#btnAssist'));
-    if (focusNode) focusNode.focus({ preventScroll: true });
-  }
-  function requestCloseAssist() {
-    if (window.ATLAS_SETTINGS && window.ATLAS_SETTINGS.confirmLeave) window.ATLAS_SETTINGS.confirmLeave(closeAssist);
-    else closeAssist();
-  }
-  $('#btnAssist').addEventListener('click', function () {
-    body.classList.contains('assist-open') ? requestCloseAssist() : openAssist($('#btnAssist'));
-  });
-  var openSettings = document.getElementById('open-settings');
-  if (openSettings) openSettings.addEventListener('click', function () {
-    body.classList.contains('assist-open') ? requestCloseAssist() : openAssist(openSettings);
-  });
-  $('#assistClose').addEventListener('click', requestCloseAssist);
-  var settingsBack = document.getElementById('settings-back');
-  if (settingsBack) settingsBack.addEventListener('click', requestCloseAssist);
+  $('#scrim').addEventListener('click', closeDrawer);
 
   /* ---------- 选中 / 设施预览 ---------- */
   function setHover(i) {
@@ -503,7 +458,6 @@
     if (e.key === 'Escape') {
       if (document.querySelector('dialog[open]')) return;
       if (body.classList.contains('drawer-open')) closeDrawer();
-      else if (body.classList.contains('assist-open')) requestCloseAssist();
       else if (body.classList.contains('in-course') && window.LH_ROUTE) window.LH_ROUTE(location.pathname);
       else deselect();
     }
@@ -639,7 +593,6 @@
     var idx = COURSES.findIndex(function (c) { return c.id === m && !courseDisabled(c); });
     if (idx >= 0) setTimeout(function () { select(idx); }, 600);
     if (/demo=catalog/.test(location.search)) setTimeout(openDrawer, 400);
-    /* demo=assist 不再打开配置页。 */
     if (/demo=nogl/.test(location.search)) toFallback();
     var hm = location.search.match(/demo=hover(\d)/); if (hm) setTimeout(function () { setHover(+hm[1]); }, 400);
   });

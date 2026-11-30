@@ -24,8 +24,7 @@ test('opus redesign keeps the original ocean and the real course shell', async (
   const bind = await readFile(path.join(root, 'portal/assets/opus/catalog-bind.js'), 'utf8');
   assert.match(index, /学习入口/);
   assert.doesNotMatch(index, /开架|fonts\.googleapis|course\.html|lessons\.js|assets\/site\.js/);
-  assert.match(index, /id="open-settings"/);
-  assert.match(index, /id="settings-key"/);
+  assert.doesNotMatch(index, /id="(?:btnAssist|open-settings|settings-key)"/);
   assert.match(ocean, /原创编写的全屏 WebGL1/);
   assert.match(ocean, /experimental-webgl/);
   assert.doesNotMatch(ocean, /THREE|WebGL2/);

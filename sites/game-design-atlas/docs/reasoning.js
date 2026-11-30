@@ -1,5 +1,4 @@
 import { cleanReasoning, hasPractice } from './study-progress.js?v=guided-3';
-import { mountFollowup } from './followup.js';
 
 const fields = ['judgment', 'evidence', 'verification'];
 
@@ -21,8 +20,8 @@ export function mountReasoning(root, week, activity, previous, save, escape) {
         + '</ul></div><details class="study-details"><summary>查看一种可辩护的思路</summary><div class="sample-answer"><p>' + escape(activity.sample) + '</p></div></details>'
         + '<details class="study-details"><summary>继续想两个问题</summary><div><ol>'
         + activity.followups.map((item) => '<li>' + escape(item) + '</li>').join('')
-        + '</ol></div></details><details class="study-details"><summary>用我的首答请 AI 追问</summary><div data-reason-ai></div></details>'
-        + '<label for="reason-reflection" class="study-input-label">对照或追问后的复盘</label><textarea id="reason-reflection" rows="3" maxlength="2000" placeholder="我保留或改变了什么判断？为什么？">' + escape(answer.reflection) + '</textarea>' : '');
+        + '</ol></div></details>'
+        + '<label for="reason-reflection" class="study-input-label">对照后的复盘</label><textarea id="reason-reflection" rows="3" maxlength="2000" placeholder="我保留或改变了什么判断？为什么？">' + escape(answer.reflection) + '</textarea>' : '');
     bind();
   }
 
@@ -52,14 +51,6 @@ export function mountReasoning(root, week, activity, previous, save, escape) {
     root.querySelector('#reason-reflection').addEventListener('input', (event) => {
       answer = { ...answer, reflection: event.target.value };
       save(answer);
-    });
-    mountFollowup(root.querySelector('[data-reason-ai]'), {
-      week: week.id,
-      title: '推理案例 · ' + activity.title,
-      draft: answer.judgment,
-      rationale: answer.evidence,
-      evidence: answer.verification,
-      context: [activity.scenario, ...activity.prompts].join('\n')
     });
   }
 

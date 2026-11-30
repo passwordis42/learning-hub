@@ -2,8 +2,8 @@ import { phases, weeks, prerequisites } from './data/curriculum.js?v=guided-2';
 import { lessons } from './data/lessons.js?v=guided-3';
 import { buildGraph, phaseColors, weekLabel } from './graph.js';
 import { applyChanges, cleanRecords, combineChanges, downloadFile, emptyRecord, mergeWeek, readRecords, readResumeWeek, recordsKey, resumeKey, validResumeWeek, verificationReady, weekChanges, writeRecords, writeResumeWeek } from './records.js?v=guided-3';
-import { mountCoach } from './coach.js?v=guided-3';
-import { mountStudy } from './study.js?v=guided-3';
+import { mountCoach } from './coach.js?v=static-only-1';
+import { mountStudy } from './study.js?v=static-only-1';
 import { canFinish } from './study-progress.js?v=guided-3';
 import { importExperiments, readExperiments } from './experiments.js';
 

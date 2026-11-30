@@ -1,35 +1,14 @@
-import { directFailure, listAssistant } from './parent-config.js';
-import { askGameVendor, preferredVendor } from './coach-direct.js';
 import { weeks } from './data/curriculum.js';
 import { weekLabel } from './graph.js';
 import { checkpointReady, completeRules, downloadFile, ruledLines } from './records.js?v=guided-3';
 
-const providers = [['openai', 'OpenAI'], ['anthropic', 'Claude'], ['deepseek', 'DeepSeek'], ['qwen', 'Qwen']];
 const fields = [
   ['draft', '我的设计草案', '写出玩家要做的选择，以及你决定的玩法规则。'],
   ['rationale', '我的取舍理由', '这条规则在服务哪个体验？它的代价是什么？'],
   ['evidence', '我的观察或待验假设', '写具体的玩家行为，或你下一轮准备验证的行为。请先去除身份信息。']
 ];
-const hubEmbed = new URLSearchParams(location.search).get('embed') === '1';
-const localHost = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
-const localUrl = 'http://127.0.0.1:4173';
-const repository = 'https://github.com/passwordis42/game-design-atlas';
-let apiRoot = '';
-let apiProviders = null;
-
 function textArea(field, label, placeholder, entry, editable, esc) {
   return `<div class="field"><label for="coach-${field}">${label}</label><textarea id="coach-${field}" name="${field}" maxlength="4000" placeholder="${placeholder}" ${editable ? 'required' : 'readonly'}>${esc(entry[field])}</textarea></div>`;
-}
-
-function items(label, values, esc) {
-  if (!Array.isArray(values) || !values.length) return '';
-  return `<h3>${label}</h3><ul>${values.map((value) => `<li>${esc(value)}</li>`).join('')}</ul>`;
-}
-
-function requestError(error) {
-  if (error.name === 'TimeoutError') return '等待超时，请稍后重试。';
-  if (error instanceof TypeError) return '无法连接本地助手。请检查本地课程是否在运行。';
-  return error.message;
 }
 
 function implementationBrief(week, approved) {
@@ -39,11 +18,6 @@ function implementationBrief(week, approved) {
 export function mountCoach(container, week, initial, { save, notice, selectWeek, esc }) {
   let record = { ...initial };
   let revision = null;
-  let result = null;
-  let mode = 'coach';
-  let selectedProvider = '';
-  let busy = false;
-  let connectionMessage = hubEmbed ? '' : '助手暂不可用。请从统一入口打开本课。本页不会连接本地 4173，也不会打开配置页。';
   let approvalSet = new Set();
 
   const active = () => container.firstElementChild === root;
@@ -51,33 +25,19 @@ export function mountCoach(container, week, initial, { save, notice, selectWeek,
   root.className = 'coach-grid';
   container.replaceChildren(root);
 
-  function providerOptions() {
-    return `<option value="">选择 AI 服务</option>${providers.map(([id, label]) => {
-      const info = apiProviders?.find((provider) => provider.id === id);
-      return `<option value="${id}" ${info?.configured ? '' : 'disabled'} ${id === selectedProvider ? 'selected' : ''}>${esc(label)}${info?.configured ? ` · ${esc(info.model)}` : ' · 待连接'}</option>`;
-    }).join('')}`;
-  }
-
-  function canUseAI() {
-    return record.locked && !revision && !busy;
-  }
-
   function canExport() {
-    return canUseAI() && completeRules([...approvalSet]) && (selectedProvider ? result?.status === 'ready' : result?.status !== 'blocked');
+    return record.locked && !revision && completeRules([...approvalSet]);
   }
 
   function checkpointActions() {
     if (revision) return '<button class="primary-button" type="submit">保存本次修改</button><button class="outline-button" type="button" id="cancel-revision">取消修改</button>';
-    if (record.locked) return `<button class="outline-button" type="button" id="revise-draft" ${busy ? 'disabled' : ''}>修改检查点</button><span class="quiet">✓ 当前版本已保存</span>`;
+    if (record.locked) return `<button class="outline-button" type="button" id="revise-draft" >修改检查点</button><span class="quiet">✓ 当前版本已保存</span>`;
     return '<button class="primary-button" type="submit">确认是我的设计并保存</button>';
   }
 
   function render() {
     if (!active()) return;
     const formatted = ruledLines(record.draft);
-    const connection = apiProviders?.some((item) => item.configured)
-      ? '站点预设可用，显示在下方。这不是已经连通供应商。'
-      : '助手暂不可用。没有可用的站点预设。可先记下设计和验收。';
     root.innerHTML = `
       <div class="coach-column">
         <section class="panel coach-card">
@@ -101,62 +61,13 @@ export function mountCoach(container, week, initial, { save, notice, selectWeek,
       </div>
       <div class="coach-column">
         <section class="panel coach-card">
-          <h2>选择 AI 如何协助</h2>
-          <p class="quiet">${esc(connection)}</p>
-          <div class="form-actions"><button class="outline-button" type="button" id="connect-ai" ${busy || revision ? 'disabled' : ''}>${apiProviders ? '检查连接' : '连接本地助手'}</button><a class="text-link" href="${repository}#本地启动与-ai-服务" target="_blank" rel="noopener noreferrer">设置说明 ↗</a></div>
-          <p class="quiet" role="status">${esc(connectionMessage)}</p>
-          <div class="field"><label for="coach-mode">协助方式</label><select ${canUseAI() ? '' : 'disabled'} id="coach-mode"><option value="coach" ${mode === 'coach' ? 'selected' : ''}>提问 · 澄清我的想法</option><option value="review" ${mode === 'review' ? 'selected' : ''}>评审 · 检查证据与规格</option><option value="implementation" ${mode === 'implementation' ? 'selected' : ''}>委托实现 · 确认规则范围</option></select></div>
-          <div class="field"><label for="coach-provider">模型服务</label><select ${canUseAI() ? '' : 'disabled'} id="coach-provider">${providerOptions()}</select></div>
-          ${mode === 'implementation' ? `<fieldset class="field-group" ${canUseAI() ? '' : 'disabled'}><legend>本次允许实现的规则</legend>${formatted.length ? formatted.map((rule, index) => `<label><input type="checkbox" value="${index}" ${approvalSet.has(rule) ? 'checked' : ''}><span>${esc(rule)}</span></label>`).join('') : '<p class="quiet">先修改检查点，按四个字段写出规则，再回来逐条确认。</p>'}</fieldset>` : ''}
-          ${revision ? '<p class="quiet">请保存或取消本次修改，再请求 AI 协助。</p>' : record.locked ? '<p class="quiet">点击提交时，当前模式所需的内容会发送给你选择的服务商。委托实现模式只发送本次确认的规则和课程信息。</p>' : '<p class="quiet">保存你自己的草案、理由和证据后，才能请求协助。</p>'}
-          <div class="form-actions"><button class="primary-button" id="ask-ai" type="button" ${canUseAI() && selectedProvider ? '' : 'disabled'}>${busy ? '正在连接…' : '提交给所选 AI'}</button>${mode === 'implementation' ? `<button class="outline-button" id="export-rules" type="button" ${canExport() ? '' : 'disabled'}>导出确认范围</button>` : ''}</div>
-          <p class="quiet">AI 返回追问和核对项。导出的实现范围逐字来自你确认的草案。</p>
+          <h2>导出已确认的规则</h2>
+          <p class="quiet">导出的文件只包含你选中的规则。本站不会发送你的内容。</p>
+          <fieldset class="field-group" ${record.locked && !revision ? '' : 'disabled'}><legend>本次允许实现的规则</legend>${formatted.length ? formatted.map((rule, index) => `<label><input type="checkbox" value="${index}" ${approvalSet.has(rule) ? 'checked' : ''}><span>${esc(rule)}</span></label>`).join('') : '<p class="quiet">在检查点中按四个字段写出规则，再回来逐条确认。</p>'}</fieldset>
+          <div class="form-actions"><button class="outline-button" id="export-rules" type="button" ${canExport() ? '' : 'disabled'}>导出确认范围</button></div>
         </section>
-        ${result && !revision ? `<section class="panel coach-card coach-output" aria-live="polite"><h2>${result.status === 'blocked' ? '等你补充的决定' : result.status === 'ready' ? '已确认的实现范围' : '供你核对的反馈'}</h2>${items('先回答的问题', result.questions, esc)}${items('可检查的地方', result.checks, esc)}${items('本次确认的规则', result.specification, esc)}${result.error ? `<p class="form-error">${esc(result.error)}</p>` : ''}</section>` : ''}
       </div>`;
     bind();
-  }
-
-  async function connect(manual) {
-    if (busy || revision) return;
-    busy = true;
-    if (manual) { connectionMessage = '正在查找本地助手…'; render(); }
-    if (!hubEmbed) {
-      apiProviders = null;
-      connectionMessage = '助手暂不可用。请从统一入口打开本课。本页不会连接本地 4173，也不会打开配置页。';
-      busy = false;
-      render();
-      return;
-    }
-    try {
-      const providers = await listAssistant('game');
-      apiRoot = 'memory';
-      apiProviders = providers;
-      if (!apiProviders.some((item) => item.configured && item.id === selectedProvider)) {
-        selectedProvider = preferredVendor(apiProviders);
-      }
-      connectionMessage = apiProviders.some((item) => item.configured) ? '' : '助手暂不可用。没有可用的站点预设。没有连接供应商，也不会打开配置页。';
-    } catch {
-      apiProviders = null;
-      selectedProvider = '';
-      connectionMessage = manual ? '统一入口没有返回配置。本页不会连接本地 4173。' : '';
-    } finally {
-      busy = false;
-      render();
-    }
-  }
-
-  async function requestAssist() {
-    if (!canUseAI() || !selectedProvider || !apiRoot) return;
-    const approvedRules = [...approvalSet];
-    const { draft, rationale, evidence } = record;
-    busy = true;
-    result = null;
-    render();
-    try {
-      result = await askGameVendor({ provider: selectedProvider, mode, week: week.id, title: week.title, draft, rationale, evidence, approvedRules });
-    } catch (error) { result = { error: directFailure(error) }; }
-    finally { busy = false; render(); }
   }
 
   function bind() {
@@ -193,7 +104,6 @@ export function mountCoach(container, week, initial, { save, notice, selectWeek,
             verification: '', complete: false
           };
           approvalSet.clear();
-          result = null;
           save(record);
         }
         closeRevision();
@@ -204,10 +114,9 @@ export function mountCoach(container, week, initial, { save, notice, selectWeek,
       save(record);
       render();
       find('#revise-draft').focus();
-      notice('检查点已保存，可以选择 AI 协助。');
+      notice('检查点已保存。');
     });
     find('#revise-draft')?.addEventListener('click', () => {
-      if (busy) return;
       revision = Object.fromEntries(fields.map(([field]) => [field, record[field]]));
       render();
       find('#coach-draft').focus();
@@ -217,28 +126,13 @@ export function mountCoach(container, week, initial, { save, notice, selectWeek,
       record = { ...record, verification: event.target.value, complete: false };
       save(record);
     });
-    find('#connect-ai').addEventListener('click', () => { void connect(true); });
-    find('#coach-mode').addEventListener('change', (event) => {
-      mode = event.target.value;
-      result = null;
-      render();
-      find('#coach-mode').focus();
-    });
-    find('#coach-provider').addEventListener('change', (event) => {
-      selectedProvider = event.target.value;
-      result = null;
-      render();
-      find('#coach-provider').focus();
-    });
     find('.field-group')?.addEventListener('change', (event) => {
       const rule = ruledLines(record.draft)[Number(event.target.value)];
       if (event.target.checked) approvalSet.add(rule);
       else approvalSet.delete(rule);
-      result = null;
       render();
       find(`.field-group input[value="${event.target.value}"]`)?.focus();
     });
-    find('#ask-ai').addEventListener('click', () => { void requestAssist(); });
     find('#export-rules')?.addEventListener('click', () => {
       const lines = [...approvalSet];
       if (canExport()) {
@@ -248,5 +142,4 @@ export function mountCoach(container, week, initial, { save, notice, selectWeek,
   }
 
   render();
-  if (hubEmbed && !apiProviders) void connect(false);
 }
