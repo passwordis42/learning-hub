@@ -480,10 +480,10 @@ window.ATLAS_CATALOG = {
     },
     {
       "id": "game-coach",
-      "title": "AI 学习工坊",
+      "title": "设计与验收记录",
       "group": "工坊",
       "local": "game/#coach",
-      "note": "提问、评审和委托实现仍在本节里。密钥未配置时会明确说未配置。"
+      "note": "保存设计和验收记录，导出自己选中的玩法规则。"
     },
     {
       "id": "game-ai-dev",

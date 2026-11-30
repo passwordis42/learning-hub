@@ -11,14 +11,14 @@
   <script src="./embed-bridge.js"></script>
   <link rel="stylesheet" href="./atlas.css">
   <link rel="stylesheet" href="./study.css?v=guided-3">
-  <script type="module" src="./app.js?v=guided-3"></script>
+  <script type="module" src="./app.js?v=static-only-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到学习内容</a>
   <header class="site-header">
     <div class="frame header-grid">
       <a class="brand" href="#graph" aria-label="游戏设计图谱首页"><img src="./atlas.svg" alt="" width="32" height="32"> <span>游戏设计图谱</span></a>
-      <nav class="top-nav" aria-label="学习导航"><a href="#graph" data-nav="graph">知识图谱</a><a href="#plan" data-nav="plan">分步课程</a><a href="#coach" data-nav="coach">AI 学习工坊</a></nav>
+      <nav class="top-nav" aria-label="学习导航"><a href="#graph" data-nav="graph">知识图谱</a><a href="#plan" data-nav="plan">分步课程</a><a href="#coach" data-nav="coach">设计与验收记录</a></nav>
       <a class="header-progress" href="#plan" aria-label="查看课内学习进度"><span class="progress-track" aria-hidden="true"><i id="progress-fill"></i></span><span id="progress-count">0 / 28</span></a>
     </div>
   </header>
@@ -42,8 +42,8 @@
       <div class="subhero study-hero"><h1>分步课程</h1><p>先学原理，再动手验证，最后把学到的方法用在陌生案例上。</p></div>
       <div class="study-grid"><section class="panel week-index" aria-label="课程目录"><label class="search-label" for="search-weeks">搜索课程</label><input type="search" id="search-weeks" placeholder="例如 数值、解谜、访谈"><div id="week-list"></div></section><article id="lesson" class="panel lesson" aria-label="课程详情"></article></div>
     </section>
-    <section id="coach-view" hidden aria-label="AI 学习工坊">
-      <div class="subhero"><h1>AI 学习工坊</h1><p>先写下你的设计判断。AI 可以追问、检查证据，或整理你明确授权的规则。</p></div>
+    <section id="coach-view" hidden aria-label="设计与验收记录">
+      <div class="subhero"><h1>设计与验收记录</h1><p>写下你的设计判断、记录验收结果，也可以导出自己确认的玩法规则。</p></div>
       <div id="coach-content"></div>
     </section>
   </main>

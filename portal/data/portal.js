@@ -183,7 +183,7 @@ window.PORTAL = {
       "fullName": "passwordis42/game-design-atlas",
       "repo": "https://github.com/passwordis42/game-design-atlas",
       "site": "https://passwordis42.github.io/game-design-atlas/",
-      "summary": "28 周 PC 游戏设计课程：站内分步教材、小测、五种浏览器实验、四个项目和八类玩法练习。每个项目都练习访谈、试玩和证据分析；另有 AI 学习工坊。",
+      "summary": "28 周 PC 游戏设计课程：站内分步教材、小测、五种浏览器实验、四个项目和八类玩法练习。每个项目都练习访谈、试玩和证据分析；也可保存设计与验收记录。",
       "visualHint": "纸面规则与行动—回应—动机的循环",
       "modules": [
         {

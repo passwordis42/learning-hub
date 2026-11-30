@@ -1,11 +1,5 @@
 import { appendReading, archiveReadings, canArchiveExperiment, cleanReading, makeExperiment, readExperiments, saveExperiment } from './experiments.js';
-import { mountFollowup } from './followup.js';
 import { labBriefs, labGuides } from './lab-briefs.js';
-
-function readingText(reading) {
-  const line = (entry) => entry.label + '：' + entry.value;
-  return [...reading.parameters.map(line), ...reading.results.map(line)].join('；');
-}
 
 function renderReading(reading, escape) {
   const cells = (items) => items.map(({ label, value }) => '<div><dt>' + escape(label) + '</dt><dd>' + escape(value) + '</dd></div>').join('');
@@ -37,19 +31,8 @@ export function mountExperiment(root, week, lab, title, mount, escape) {
       '<details class="study-details"' + (openLatest && i === 0 ? ' open' : '') + '><summary>第 ' + (entries.length - i) + ' 次 · ' + escape(dateLabel(entry.createdAt)) + '</summary>'
       + '<div><p><strong>预测</strong> ' + escape(entry.prediction) + '</p>'
       + archiveReadings(entry).map((value, number) => '<h5>记录 ' + (number + 1) + '</h5>' + renderReading(value, escape)).join('')
-      + '<p class="sample-answer"><strong>复盘</strong> ' + escape(entry.reflection) + '</p><details class="study-details"><summary>用这次实验请 AI 追问</summary><div data-log-ai></div></details></div></details>'
+      + '<p class="sample-answer"><strong>复盘</strong> ' + escape(entry.reflection) + '</p></div></details>'
     ).join('') : '';
-    target.querySelectorAll('[data-log-ai]').forEach((element, i) => {
-      const record = entries[i];
-      mountFollowup(element, {
-        week: week.id,
-        title: '实验复盘 · ' + title,
-        draft: record.prediction,
-        rationale: record.reflection,
-        evidence: archiveReadings(record).map(readingText).join('\n').slice(0, 3900),
-        context: '预测和复盘由学习者提交。参数与实测结果由课程实验生成。'
-      });
-    });
   }
 
   function recorded() {

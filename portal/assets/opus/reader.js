@@ -46,7 +46,7 @@
     var path = parts[0];
     var hash = parts[1] ? '#' + parts[1] : '';
     var accent = course && course.accent ? encodeURIComponent(course.accent) : '';
-    var params = 'embed=1&theme=' + encodeURIComponent(currentTheme()) + '&fs=' + currentReading() + (accent ? '&accent=' + accent : '');
+    var params = 'embed=1&v=static-only-1&theme=' + encodeURIComponent(currentTheme()) + '&fs=' + currentReading() + (accent ? '&accent=' + accent : '');
     return path + (path.indexOf('?') >= 0 ? '&' : '?') + params + hash;
   }
   function motionOn() {
@@ -358,7 +358,7 @@
   var QUICK_ENTRIES = {
     ai: [['图谱总览', 'ai-map'], ['第一天起步', 'ai-day1'], ['AI 学伴', 'ai-tutor']],
     nmr: [['学习路线', 'nmr-path'], ['1-1 第一课', 'nmr-1-1'], ['波的实验台', 'nmr-lab-waves'], ['硬件工坊', 'nmr-build']],
-    game: [['知识图谱', 'game-graph'], ['第 01 周', 'game-w01'], ['AI 学习工坊', 'game-coach']]
+    game: [['知识图谱', 'game-graph'], ['第 01 周', 'game-w01'], ['设计与验收记录', 'game-coach']]
   };
 
   function lessonLink(ch, current, done) {
